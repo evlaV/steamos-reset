@@ -401,15 +401,6 @@ clear_session ()
     clear_logs "$uuid"
 }
 
-emit_json_header ()
-{
-    # empty query or one with content => we're in CGI mode
-    if [ -n "${QUERY_STRING:-}" ] || [ -n "${QUERY_STRING+x}" ]
-    then
-        echo -ne "Content-Type: application/json\r\n\r\n"
-    fi
-}
-
 close_stdio ()
 {
     uuid_ok || return 1
@@ -429,8 +420,6 @@ emit_json_response ()
     local -r service=$(quote_escape $(basename "$0"))
     local -i status=${1:-102}
     local -r msg=$(quote_escape "${2:-}")
-
-    emit_json_header
 
     if uuid_ok
     then

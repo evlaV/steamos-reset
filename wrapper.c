@@ -162,6 +162,8 @@ char ** make_argv (int proc_argc, char **proc_argv)
 
     query_string = getenv( "QUERY_STRING" );
 
+    // Deprecated: the backends are only used through the CLI tool, so CGI
+    // mode is no longer supported.
     if( query_string )
     {
         char *c;

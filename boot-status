@@ -41,7 +41,6 @@ emit_boot_status ()
     local -r current=$(holo-bootconf this-image)
     local -r selected=$(holo-bootconf selected-image)
 
-    emit_json_header
     cat - <<EOF
 {"service": "$service",
  "version": "$VERSION",

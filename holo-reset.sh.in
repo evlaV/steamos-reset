@@ -59,9 +59,6 @@ setup_session_dirs ()
                 ${OS_REPAIR_LOGS} ${OS_REPAIR_LOGS}/${uuid}
     do
         [ -d $sdir ] || mkdir -p $sdir
-        superuser || continue
-        chown http:http $sdir
-        chmod ug+s,ug+rwx $sdir
     done
 }
 
@@ -168,7 +165,6 @@ save_data ()
     local tmpf=$(mktemp $file.XXXXXXX)
 
     echo "${@:3}" > ${tmpf}
-    superuser && chown http:http $tmpf
     chmod 0644 $tmpf
     mv "${tmpf}" "$file"
 }
@@ -191,7 +187,6 @@ append_data ()
     fi
 
     echo "${@:3}" >> $tmpf
-    chown http:http $tmpf
     chmod 0644 $tmpf
     mv "${tmpf}" "$file"
 }

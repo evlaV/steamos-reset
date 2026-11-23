@@ -12,24 +12,24 @@ umask 022
 declare prefix="@prefix@"
 declare -r VERSION="@VERSION@"
 unset prefix
-declare -r OS_REPAIR_LOGS=/tmp/@PACKAGE_NAME@/logs
-declare -r OS_REPAIR_DATA=/tmp/@PACKAGE_NAME@/data
+declare -r OS_REPAIR_LOGS=/run/@PACKAGE_NAME@/logs
+declare -r OS_REPAIR_DATA=/run/@PACKAGE_NAME@/data
 declare -l UUID=
 declare DATA_FD=
 declare DATA_TMPFILE=
 declare -a TRAPS=()
 declare -r FACTORY_RESET_CONFIG_DIR=/esp/efi/steamos/factory-reset
 
-for dir in $OS_REPAIR_LOGS $OS_REPAIR_DATA
-do
-    [ -d $dir ] && continue
-    mkdir -p $dir && chmod 1777 $dir
-done
-
 superuser ()
 {
     [ ${EUID:-0} -eq 0 ]
 }
+
+# Only with root we create the state dirs. Unprivileged callers just access them
+if superuser
+then
+    mkdir -p -m 0755 "$OS_REPAIR_LOGS" "$OS_REPAIR_DATA"
+fi
 
 quote_escape ()
 {

@@ -68,7 +68,7 @@ into the slot that's not currently booted.
 This repo contains:
 
  - Backend scripts providing the underlying functionality
- - A SUID wrapper for those scripts that need it
+ - A polkit policy for the backends that need root privileges
  - The CLI interface using those backends
 
 ## Build dependencies
@@ -84,6 +84,7 @@ For everything:
 
   * coreutils
   * bash
+  * polkit
   * steamos-bootconf
 
 

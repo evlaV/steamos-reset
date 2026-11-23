@@ -7,7 +7,7 @@ set -eu
 # Copyright © 2022 Collabora Ltd
 # Copyright © 2022 Valve Corporation
 
-declare -r EXECDIR=@prefix@/share/@PACKAGE@/cgi
+declare -r EXECDIR=@pkglibexecdir@
 declare LAST_MESSAGE=
 declare LAST_STATUS=
 declare LAST_UUID=

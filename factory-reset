@@ -5,6 +5,11 @@
 # Copyright © 2022-2026 Collabora Ltd
 # Copyright © 2022-2026 Valve Corporation
 
+if [[ $EUID -ne 0 ]]
+then
+    exec pkexec --disable-internal-agent "$(realpath "$0")" "$@"
+fi
+
 LIBDIR=$(dirname "$0")
 
 set -eu

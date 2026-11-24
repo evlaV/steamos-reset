@@ -19,5 +19,5 @@ AC_SUBST([PKGDATADIR],[$datarootdir])
 AC_SUBST([LIBEXECDIR],[$libexecdir])
 AC_SUBST([PKGLIBDIR],[$libdir/$PACKAGE])
 
-AC_CONFIG_FILES([Makefile holo-reset.sh holo-reset-tool])
+AC_CONFIG_FILES([Makefile holo-reset.sh])
 AC_OUTPUT

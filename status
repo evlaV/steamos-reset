@@ -76,7 +76,6 @@ then
         count=$((from + msg_count))
     fi
 
-    emit_json_header
     cat - <<EOF
 {"status": $call_status,
  "version": "$VERSION",
@@ -99,7 +98,6 @@ EOF
     exit 0
 fi
 
-emit_json_header
 cat - <<EOF
 {"status": 200,
  "version": "$VERSION",

@@ -7,28 +7,29 @@
 
 set -u
 shopt -s extglob
+umask 022
 
 declare prefix="@prefix@"
 declare -r VERSION="@VERSION@"
 unset prefix
-declare -r OS_REPAIR_LOGS=/tmp/@PACKAGE_NAME@/logs
-declare -r OS_REPAIR_DATA=/tmp/@PACKAGE_NAME@/data
+declare -r OS_REPAIR_LOGS=/run/@PACKAGE_NAME@/logs
+declare -r OS_REPAIR_DATA=/run/@PACKAGE_NAME@/data
 declare -l UUID=
 declare DATA_FD=
 declare DATA_TMPFILE=
 declare -a TRAPS=()
 declare -r FACTORY_RESET_CONFIG_DIR=/esp/efi/steamos/factory-reset
 
-for dir in $OS_REPAIR_LOGS $OS_REPAIR_DATA
-do
-    [ -d $dir ] && continue
-    mkdir -p $dir && chmod 1777 $dir
-done
-
 superuser ()
 {
     [ ${EUID:-0} -eq 0 ]
 }
+
+# Only with root we create the state dirs. Unprivileged callers just access them
+if superuser
+then
+    mkdir -p -m 0755 "$OS_REPAIR_LOGS" "$OS_REPAIR_DATA"
+fi
 
 quote_escape ()
 {
@@ -58,9 +59,6 @@ setup_session_dirs ()
                 ${OS_REPAIR_LOGS} ${OS_REPAIR_LOGS}/${uuid}
     do
         [ -d $sdir ] || mkdir -p $sdir
-        superuser || continue
-        chown http:http $sdir
-        chmod ug+s,ug+rwx $sdir
     done
 }
 
@@ -167,7 +165,6 @@ save_data ()
     local tmpf=$(mktemp $file.XXXXXXX)
 
     echo "${@:3}" > ${tmpf}
-    superuser && chown http:http $tmpf
     chmod 0644 $tmpf
     mv "${tmpf}" "$file"
 }
@@ -190,7 +187,6 @@ append_data ()
     fi
 
     echo "${@:3}" >> $tmpf
-    chown http:http $tmpf
     chmod 0644 $tmpf
     mv "${tmpf}" "$file"
 }
@@ -401,15 +397,6 @@ clear_session ()
     clear_logs "$uuid"
 }
 
-emit_json_header ()
-{
-    # empty query or one with content => we're in CGI mode
-    if [ -n "${QUERY_STRING:-}" ] || [ -n "${QUERY_STRING+x}" ]
-    then
-        echo -ne "Content-Type: application/json\r\n\r\n"
-    fi
-}
-
 close_stdio ()
 {
     uuid_ok || return 1
@@ -429,8 +416,6 @@ emit_json_response ()
     local -r service=$(quote_escape $(basename "$0"))
     local -i status=${1:-102}
     local -r msg=$(quote_escape "${2:-}")
-
-    emit_json_header
 
     if uuid_ok
     then

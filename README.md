@@ -67,11 +67,9 @@ into the slot that's not currently booted.
 
 This repo contains:
 
- - Web services to provide the underlying functionality
-   - Web service scripts 
-   - a SUID wrapper for those scripts that need it
-
-These scripts are now solely used from the CLI interface.
+ - Backend scripts providing the underlying functionality
+ - A polkit policy for the backends that need root privileges
+ - The CLI interface using those backends
 
 ## Build dependencies
 
@@ -86,17 +84,13 @@ For everything:
 
   * coreutils
   * bash
+  * polkit
   * steamos-bootconf
 
 
 ### Debugging
 
-NOTE: the wrapper program handles turning the query string into command line
-arguments of the form name=value passed via execv(3), so they are not subject
-to shell globbing, word splitting, and all that stuff.
-
-This has the added advantage that you can run the commands from the source
-tree:
+You can run the commands from the source tree:
 
     autoreconf -ivf # needed first time only
     ./configure --prefix=/usr --libexecdir=/usr/lib
@@ -121,7 +115,6 @@ It will always contain the following elements:
       * 200 = success
       * 102 = long running process started
       * 400 and up = some sort of error
-    * This is distinct from the HTTP status of the _transport_
   * message: (string) a short description, eg "reset initiated"
 
 In addition if the status is 100-199:
@@ -132,9 +125,10 @@ In addition if the status is 100-199:
 
 ## Services
 
-These are available at the following URLs
+These are available as scripts in the package libexec directory and
+take arguments of the form `name=value`.
 
-### /boot-status
+### boot-status
 
 Returns some information about the boot configuration, including current and 
 next boot images and factory-reset actionds (if any) configured to occur on
@@ -170,7 +164,7 @@ After an OS reinstall, when a reset has been configured:
                      {"device":"/dev/nvme0n1p7","label":"OS-data (B)"} ]}}
 ```
 
-### /status
+### status
 
 Returns the current status of all long running sessions:
 
@@ -183,7 +177,7 @@ Returns the current status of all long running sessions:
 }}
 ```
 
-#### /status?uuid=`UUID`;start=10;max=3
+#### status uuid=`UUID` start=10 max=3
 
 Returns status and log messages for a single request, identified by `UUID`:
 If `start` is specified, starts at that log message number.
@@ -202,7 +196,7 @@ If `max` is specified, returns no more than that many messages.
 ]}
 ```
 
-### /factory-reset
+### factory-reset
 
 Starts a long-running factory reset session in the background.
 
@@ -224,6 +218,6 @@ sample output:
    "uuid":"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"}
 ```
 
-### /clear?uuid=<UUID>
+### clear uuid=`UUID`
 
 Erase the data and log messages from session UUID from the cache

@@ -40,6 +40,12 @@ parse_args ()
                 RESET_USER="1"
                 RESET_ARGUMENT_USED="1"
                 ;;
+            *)
+                # Don't write the argument in output to avoid potentially breaking
+                # the produced JSON
+                emit_json_response 400 "Unknown argument"
+                exit 0
+                ;;
         esac
     done
 

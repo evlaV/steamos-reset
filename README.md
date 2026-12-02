@@ -30,7 +30,7 @@ happened, but no new OS image will be fetched or installed.
 The CLI tool emits log lines to stdout.
 
   ```
-  steamos-reset-tool factory-reset
+  holo-reset-tool factory-reset
   ```
 
   ```
@@ -85,7 +85,7 @@ For everything:
   * coreutils
   * bash
   * polkit
-  * steamos-bootconf
+  * holo-bootconf
 
 
 ### Debugging
